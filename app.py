@@ -7,15 +7,19 @@ st.title('London Airbnb Price Prediction')
 st.write('This app shows the machine learning project for predicting the nightly price of Airbnb listings in London.')
 st.write('Data source: Inside Airbnb, London detailed listings (https://insideairbnb.com/get-the-data/).')
 
-df = pd.read_csv('data/listings_clean.csv')
+@st.cache_data
+def load_data():
+    return pd.read_csv('data/listings_clean.csv')
+
+df = load_data()
 test_results = pd.read_csv('models/test_results.csv', index_col=0)
 best = test_results['MAE'].idxmin()
 
 col1, col2, col3, col4 = st.columns(4)
-col1.metric('Listings after cleaning', len(df))
-col2.metric('Median price', '£' + str(round(df['price'].median())))
+col1.metric('Listings after cleaning', f"{len(df):,}")
+col2.metric('Median price', f"£{df['price'].median():,.0f}")
 col3.metric('Best model', best)
-col4.metric('Test MAE', '£' + str(round(test_results.loc[best, 'MAE'])))
+col4.metric('Test MAE', f"£{test_results.loc[best, 'MAE']:,.2f}")
 
 st.subheader('Pages')
 st.write('1. Data Exploration: statistics, distributions and correlations')

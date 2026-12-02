@@ -7,6 +7,14 @@ from sklearn.model_selection import train_test_split
 
 st.title('Model Evaluation')
 
+@st.cache_data
+def load_data():
+    return pd.read_csv('data/listings_clean.csv')
+
+@st.cache_resource
+def load_model():
+    return joblib.load('models/best_model.joblib')
+
 val_results = pd.read_csv('models/val_results.csv', index_col=0)
 test_results = pd.read_csv('models/test_results.csv', index_col=0)
 importance = pd.read_csv('models/feature_importance.csv', index_col=0)
@@ -22,13 +30,13 @@ fig = px.bar(test_results, x=test_results.index, y=metric, title=metric + ' on t
 st.plotly_chart(fig)
 
 st.subheader('Best model on the test set')
-df = pd.read_csv('data/listings_clean.csv')
+df = load_data()
 X = df.drop(columns=['price', 'log_price'])
 y = df['log_price']
 X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.3, random_state=42)
 X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
-model = joblib.load('models/best_model.joblib')
+model = load_model()
 result = pd.DataFrame({'Actual': np.exp(y_test), 'Predicted': np.exp(model.predict(X_test))})
 result['Error'] = result['Actual'] - result['Predicted']
 

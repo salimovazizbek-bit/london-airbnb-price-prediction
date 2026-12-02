@@ -4,7 +4,11 @@ import streamlit as st
 
 st.title('London Airbnb Dashboard')
 
-df = pd.read_csv('data/listings_clean.csv')
+@st.cache_data
+def load_data():
+    return pd.read_csv('data/listings_clean.csv')
+
+df = load_data()
 
 room_types = st.sidebar.multiselect('Room type', df['room_type'].unique().tolist(), default=df['room_type'].unique().tolist())
 boroughs = st.sidebar.multiselect('Borough', sorted(df['neighbourhood_cleansed'].unique()))

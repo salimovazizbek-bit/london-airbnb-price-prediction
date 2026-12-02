@@ -16,7 +16,11 @@ from xgboost import XGBRegressor
 
 st.title('Model Training')
 
-df = pd.read_csv('data/listings_clean.csv')
+@st.cache_data
+def load_data():
+    return pd.read_csv('data/listings_clean.csv')
+
+df = load_data()
 X = df.drop(columns=['price', 'log_price'])
 y = df['log_price']
 
@@ -76,9 +80,10 @@ if st.button('Train model'):
 
     c1, c2, c3 = st.columns(3)
     c1.metric('R2', round(r2_score(actual, pred), 3))
-    c2.metric('MAE', '£' + str(round(mean_absolute_error(actual, pred), 2)))
-    c3.metric('RMSE', '£' + str(round(np.sqrt(mean_squared_error(actual, pred)), 2)))
+    c2.metric('MAE', f"£{mean_absolute_error(actual, pred):,.2f}")
+    c3.metric('RMSE', f"£{np.sqrt(mean_squared_error(actual, pred)):,.2f}")
 
     result = pd.DataFrame({'Actual': actual, 'Predicted': pred})
     fig = px.scatter(result.sample(2000, random_state=42), x='Actual', y='Predicted', opacity=0.4, title='Actual vs Predicted (validation set)')
+    fig.add_shape(type='line', x0=0, y0=0, x1=1300, y1=1300, line=dict(color='red', dash='dash'))
     st.plotly_chart(fig)

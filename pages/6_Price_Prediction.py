@@ -5,8 +5,16 @@ import joblib
 
 st.title('Price Prediction')
 
-df = pd.read_csv('data/listings_clean.csv')
-model = joblib.load('models/best_model.joblib')
+@st.cache_data
+def load_data():
+    return pd.read_csv('data/listings_clean.csv')
+
+@st.cache_resource
+def load_model():
+    return joblib.load('models/best_model.joblib')
+
+df = load_data()
+model = load_model()
 X = df.drop(columns=['price', 'log_price'])
 
 c1, c2, c3 = st.columns(3)
@@ -21,12 +29,13 @@ shared_bath = c3.checkbox('Shared bathroom')
 superhost = c3.checkbox('Superhost')
 minimum_nights = c3.number_input('Minimum nights', 1, 365, 2)
 
+area = df[df['neighbourhood_cleansed'] == borough]
+st.map({'lat': [area['latitude'].median()], 'lon': [area['longitude'].median()]}, zoom=11, size=500)
+
 amenities = ['air_conditioning', 'dishwasher', 'elevator', 'gym', 'pool', 'free_parking', 'dedicated_workspace', 'bathtub']
 selected = st.multiselect('Amenities', amenities)
 
 if st.button('Predict price'):
-    area = df[df['neighbourhood_cleansed'] == borough]
-
     row = X.median(numeric_only=True)
     row['latitude'] = area['latitude'].median()
     row['longitude'] = area['longitude'].median()
@@ -48,5 +57,9 @@ if st.button('Predict price'):
     new_listing = new_listing[X.columns]
 
     price = np.exp(model.predict(new_listing)[0])
-    st.success('Predicted price: £' + str(round(price)) + ' per night')
+    st.success(f"Predicted price: £{price:,.0f} per night")
+
+    similar = area[area['room_type'] == room_type]['price']
+    if len(similar) > 0:
+        st.write(f"Median price of {room_type} listings in {borough}: £{similar.median():,.0f} ({len(similar)} listings)")
     st.write('Values that are not in the form (reviews, availability, host listings) are filled with the median of the dataset.')

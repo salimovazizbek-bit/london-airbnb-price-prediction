@@ -4,7 +4,11 @@ import streamlit as st
 
 st.title('Data Exploration')
 
-df = pd.read_csv('data/listings_clean.csv')
+@st.cache_data
+def load_data():
+    return pd.read_csv('data/listings_clean.csv')
+
+df = load_data()
 numeric_cols = df.select_dtypes(include='number').columns.tolist()
 
 st.write('Shape of the dataset:', df.shape)
