@@ -1,33 +1,21 @@
-import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title='London Airbnb Price Prediction', layout='wide')
+st.set_page_config(page_title='London Airbnb Price Prediction', page_icon=':material/nights_stay:', layout='wide')
 
-st.title('London Airbnb Price Prediction')
-st.write('This app shows the machine learning project for predicting the nightly price of Airbnb listings in London.')
-st.write('Data source: Inside Airbnb, London detailed listings (https://insideairbnb.com/get-the-data/).')
+pages = {
+    '': [
+        st.Page('home.py', title='Home', icon=':material/home:', default=True),
+    ],
+    'Build the model': [
+        st.Page('app_pages/1_Data_Exploration.py', title='Data exploration', icon=':material/query_stats:'),
+        st.Page('app_pages/2_Preprocessing.py', title='Preprocessing', icon=':material/tune:'),
+        st.Page('app_pages/3_Model_Training.py', title='Model training', icon=':material/model_training:'),
+        st.Page('app_pages/4_Evaluation.py', title='Evaluation', icon=':material/fact_check:'),
+    ],
+    'Use the results': [
+        st.Page('app_pages/5_Dashboard.py', title='Dashboard', icon=':material/map:'),
+        st.Page('app_pages/6_Price_Prediction.py', title='Price prediction', icon=':material/payments:'),
+    ],
+}
 
-@st.cache_data
-def load_data():
-    return pd.read_csv('data/listings_clean.csv')
-
-df = load_data()
-test_results = pd.read_csv('models/test_results.csv', index_col=0)
-best = test_results['MAE'].idxmin()
-
-col1, col2, col3, col4 = st.columns(4)
-col1.metric('Listings after cleaning', f"{len(df):,}")
-col2.metric('Median price', f"£{df['price'].median():,.0f}")
-col3.metric('Best model', best)
-col4.metric('Test MAE', f"£{test_results.loc[best, 'MAE']:,.2f}")
-
-st.subheader('Pages')
-st.write('1. Data Exploration: statistics, distributions and correlations')
-st.write('2. Preprocessing: missing values, outliers and scaling')
-st.write('3. Model Training: train a model with your own parameters')
-st.write('4. Evaluation: comparison of the models on the test set')
-st.write('5. Dashboard: overview of the London market')
-st.write('6. Price Prediction: predict the price of a new listing')
-
-st.subheader('Sample of the data')
-st.dataframe(df.head(20))
+st.navigation(pages).run()

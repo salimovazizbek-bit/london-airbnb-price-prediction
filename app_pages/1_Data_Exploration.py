@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-st.title('Data Exploration')
+st.title('Data exploration')
 
 @st.cache_data
 def load_data():
@@ -11,7 +11,7 @@ def load_data():
 df = load_data()
 numeric_cols = df.select_dtypes(include='number').columns.tolist()
 
-st.write('Shape of the dataset:', df.shape)
+st.write(f"The cleaned dataset has {len(df):,} listings and {df.shape[1]} columns.")
 
 st.subheader('Summary statistics')
 st.dataframe(df.describe().T)
@@ -28,7 +28,7 @@ st.plotly_chart(fig)
 
 st.subheader('Scatter plot')
 x_col = st.selectbox('Select X', numeric_cols, index=numeric_cols.index('accommodates'))
-fig = px.scatter(df.sample(3000, random_state=42), x=x_col, y='price', color='room_type', opacity=0.5)
+fig = px.scatter(df.sample(3000, random_state=42), x=x_col, y='price', color='room_type', symbol='room_type', opacity=0.6)
 st.plotly_chart(fig)
 
 st.subheader('Correlation matrix')

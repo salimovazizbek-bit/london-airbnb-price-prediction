@@ -1,0 +1,15 @@
+[theme]
+base = "dark"
+primaryColor = "#B87212"
+backgroundColor = "#0F1A24"
+secondaryBackgroundColor = "#182633"
+textColor = "#E6EBEF"
+borderColor = "#2B3D4F"
+font = "Schibsted Grotesk:https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap"
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+baseRadius = "small"
+chartCategoricalColors = ["#c98500", "#3987e5", "#e66767", "#0ca30c", "#d55181", "#9085e9", "#199e70", "#d95926", "#8a99a8", "#5b6b7a"]
+chartSequentialColors = ["#10336d", "#33456d", "#4f576d", "#666971", "#7d7c76", "#958f76", "#aea371", "#c9b865", "#e4cf52", "#fee838"]
+
+[server]
+headless = true

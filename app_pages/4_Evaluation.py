@@ -5,7 +5,7 @@ import streamlit as st
 import joblib
 from sklearn.model_selection import train_test_split
 
-st.title('Model Evaluation')
+st.title('Model evaluation')
 
 @st.cache_data
 def load_data():
@@ -41,6 +41,7 @@ result = pd.DataFrame({'Actual': np.exp(y_test), 'Predicted': np.exp(model.predi
 result['Error'] = result['Actual'] - result['Predicted']
 
 fig = px.scatter(result.sample(3000, random_state=42), x='Actual', y='Predicted', opacity=0.4, title='Actual vs Predicted')
+fig.add_shape(type='line', x0=0, y0=0, x1=1300, y1=1300, line=dict(color='#8a99a8', dash='dash'))
 st.plotly_chart(fig)
 
 fig = px.histogram(result, x='Error', nbins=100, title='Residuals')

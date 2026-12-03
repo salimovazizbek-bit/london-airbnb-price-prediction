@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 import joblib
 
-st.title('Price Prediction')
+st.title('Price prediction')
 
 @st.cache_data
 def load_data():
@@ -30,7 +30,7 @@ superhost = c3.checkbox('Superhost')
 minimum_nights = c3.number_input('Minimum nights', 1, 365, 2)
 
 area = df[df['neighbourhood_cleansed'] == borough]
-st.map({'lat': [area['latitude'].median()], 'lon': [area['longitude'].median()]}, zoom=11, size=500)
+st.map({'lat': [area['latitude'].median()], 'lon': [area['longitude'].median()]}, zoom=11, size=500, color='#F2A93B')
 
 amenities = ['air_conditioning', 'dishwasher', 'elevator', 'gym', 'pool', 'free_parking', 'dedicated_workspace', 'bathtub']
 selected = st.multiselect('Amenities', amenities)

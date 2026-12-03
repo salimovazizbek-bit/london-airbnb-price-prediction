@@ -15,7 +15,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
 from xgboost import XGBRegressor
 
-st.title('Model Training')
+st.title('Model training')
 
 @st.cache_data
 def load_data():
@@ -88,7 +88,7 @@ if st.button('Train model'):
 
     result = pd.DataFrame({'Actual': actual, 'Predicted': pred})
     fig = px.scatter(result.sample(2000, random_state=42), x='Actual', y='Predicted', opacity=0.4, title='Actual vs Predicted (validation set)')
-    fig.add_shape(type='line', x0=0, y0=0, x1=1300, y1=1300, line=dict(color='red', dash='dash'))
+    fig.add_shape(type='line', x0=0, y0=0, x1=1300, y1=1300, line=dict(color='#8a99a8', dash='dash'))
     st.plotly_chart(fig)
 
     st.subheader('How ' + model_name + ' makes its prediction')
@@ -100,6 +100,7 @@ if st.button('Train model'):
         coef = pd.Series(fitted.coef_, index=names)
         top = coef[coef.abs().sort_values(ascending=False).index[:15]].sort_values()
         fig = px.bar(x=top.values, y=top.index, orientation='h', color=np.where(top.values > 0, 'Raises price', 'Lowers price'),
+                     color_discrete_map={'Raises price': '#c98500', 'Lowers price': '#3987e5'},
                      labels={'x': 'Coefficient (effect on log price)', 'y': '', 'color': ''},
                      title='15 largest coefficients')
         st.plotly_chart(fig)
@@ -117,8 +118,8 @@ if st.button('Train model'):
         predicted = np.exp(pipe.predict(row)[0])
         real = np.exp(y_val.iloc[example])
         fig = px.bar(neighbours, x='neighbour', y='price', title='Prices of the ' + str(k) + ' most similar listings')
-        fig.add_hline(y=predicted, line_dash='dash', line_color='red', annotation_text=f"Prediction £{predicted:,.0f}")
-        fig.add_hline(y=real, line_color='green', annotation_text=f"Actual £{real:,.0f}")
+        fig.add_hline(y=predicted, line_dash='dash', line_color='#F2A93B', annotation_text=f"Prediction £{predicted:,.0f}")
+        fig.add_hline(y=real, line_color='#3987e5', annotation_text=f"Actual £{real:,.0f}")
         st.plotly_chart(fig)
         st.write('The model finds the listings most similar to this one, using all features, and averages their log prices '
                  '(closer neighbours count more when weights = distance). Averaging log prices gives a lower value '
@@ -140,8 +141,8 @@ if st.button('Train model'):
         real = np.exp(y_val.iloc[example])
         fig = px.histogram(x=tree_prices, nbins=20, labels={'x': 'Prediction of one tree (£)'},
                            title='Predictions of the ' + str(trees) + ' trees for one listing')
-        fig.add_vline(x=predicted, line_dash='dash', line_color='red', annotation_text=f"Forest £{predicted:,.0f}")
-        fig.add_vline(x=real, line_color='green', annotation_text=f"Actual £{real:,.0f}")
+        fig.add_vline(x=predicted, line_dash='dash', line_color='#F2A93B', annotation_text=f"Forest £{predicted:,.0f}")
+        fig.add_vline(x=real, line_color='#3987e5', annotation_text=f"Actual £{real:,.0f}")
         st.plotly_chart(fig)
         st.write('Each tree is trained on a different random sample of listings, so the trees disagree. '
                  'The forest averages their log predictions, which is more stable than any single tree.')
