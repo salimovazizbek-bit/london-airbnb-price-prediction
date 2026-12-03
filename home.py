@@ -1,13 +1,11 @@
 import pandas as pd
 import streamlit as st
-
-@st.cache_data
-def load_data():
-    return pd.read_csv('data/listings_clean.csv')
+from utils import load_data
 
 df = load_data()
+val_results = pd.read_csv('models/val_results.csv', index_col=0)
 test_results = pd.read_csv('models/test_results.csv', index_col=0)
-best = test_results['MAE'].idxmin()
+best = val_results['MAE'].idxmin()
 
 st.title('What does a night in London cost?')
 st.write('This app predicts the nightly price of an Airbnb listing in London from its size, location, amenities and reviews. '

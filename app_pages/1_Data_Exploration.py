@@ -1,12 +1,9 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from utils import load_data
 
 st.title('Data exploration')
-
-@st.cache_data
-def load_data():
-    return pd.read_csv('data/listings_clean.csv')
 
 df = load_data()
 numeric_cols = df.select_dtypes(include='number').columns.tolist()
@@ -37,3 +34,5 @@ selected = st.multiselect('Select columns', numeric_cols,
 if len(selected) > 1:
     fig = px.imshow(df[selected].corr().round(2), text_auto=True, color_continuous_scale='RdBu_r', zmin=-1, zmax=1)
     st.plotly_chart(fig)
+else:
+    st.info('Select at least two columns to see the correlation matrix.')

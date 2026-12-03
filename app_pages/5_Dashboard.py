@@ -1,12 +1,9 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from utils import load_data
 
 st.title('London market dashboard')
-
-@st.cache_data
-def load_data():
-    return pd.read_csv('data/listings_clean.csv')
 
 df = load_data()
 
@@ -26,7 +23,11 @@ if len(data) == 0:
 c1, c2, c3, c4 = st.columns(4)
 c1.metric('Listings', f"{len(data):,}")
 c2.metric('Median price per night', f"£{data['price'].median():,.0f}")
-c3.metric('Average rating', f"{data['review_scores_rating'].mean():.2f}")
+rating = data['review_scores_rating'].mean()
+if pd.isna(rating):
+    c3.metric('Average rating', 'No ratings')
+else:
+    c3.metric('Average rating', f"{rating:.2f}")
 c4.metric('Superhosts', f"{data['host_is_superhost'].mean() * 100:.0f}%")
 
 st.subheader('London at night')

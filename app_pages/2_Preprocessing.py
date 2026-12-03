@@ -3,12 +3,9 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from utils import load_data
 
 st.title('Preprocessing')
-
-@st.cache_data
-def load_data():
-    return pd.read_csv('data/listings_clean.csv')
 
 df = load_data()
 numeric_cols = df.select_dtypes(include='number').columns.tolist()
@@ -47,6 +44,10 @@ c1, c2, c3 = st.columns(3)
 c1.metric('Lower limit', '£' + str(round(lower)))
 c2.metric('Upper limit', '£' + str(round(upper)))
 c3.metric('Rows removed', len(df) - len(kept))
+st.caption('In the notebook the rule was used once, with k = 1.5, before the cleaned file was saved: '
+           '589 listings outside £21.19 to £1,314.61 were removed (59,885 to 59,296 listings). '
+           'This page applies the rule again to the cleaned file, where those listings are already gone, '
+           'so at k = 1.5 the limits are a little narrower than in the notebook.')
 st.plotly_chart(px.box(kept, x='price'))
 
 st.subheader('Scaling')

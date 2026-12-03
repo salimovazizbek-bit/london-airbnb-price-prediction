@@ -3,7 +3,6 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
@@ -14,19 +13,13 @@ from sklearn.tree import DecisionTreeRegressor, plot_tree
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
 from xgboost import XGBRegressor
+from utils import load_data, split_data
 
 st.title('Model training')
 
-@st.cache_data
-def load_data():
-    return pd.read_csv('data/listings_clean.csv')
-
 df = load_data()
 X = df.drop(columns=['price', 'log_price'])
-y = df['log_price']
-
-X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.3, random_state=42)
-X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
+X_train, X_val, X_test, y_train, y_val, y_test = split_data(df)
 
 num_features = X.select_dtypes(include='number').columns.tolist()
 cat_features = X.select_dtypes(exclude='number').columns.tolist()
@@ -46,38 +39,54 @@ preprocess = ColumnTransformer([
     ('cat', categorical_pipe, cat_features)
 ])
 
+st.write('The settings start at the best values that GridSearchCV found in the notebook. '
+         f"With all {len(X_train):,} training rows (the last value of the slider), Linear Regression, KNN, Decision Tree and XGBoost "
+         'give the same validation results as the notebook. Random Forest is limited to 100 trees and depth 20 here '
+         '(the best forest in the notebook had no depth limit), because bigger forests need more memory than the free server has.')
+
 model_name = st.selectbox('Model', ['Linear Regression', 'KNN', 'Decision Tree', 'Random Forest', 'XGBoost'])
-n_rows = st.slider('Number of training rows', 2000, len(X_train), 10000, 1000)
+n_rows = st.select_slider('Number of training rows', [2000, 5000, 10000, 20000, 30000, len(X_train)], value=10000)
 
 if model_name == 'Linear Regression':
     model = LinearRegression()
 elif model_name == 'KNN':
     k = st.slider('n_neighbors', 1, 50, 11)
-    weights = st.selectbox('weights', ['uniform', 'distance'])
+    weights = st.selectbox('weights', ['uniform', 'distance'], index=1)
+    p = st.selectbox('p (1 = Manhattan distance, 2 = Euclidean distance)', [1, 2])
     example = st.number_input('Example listing (row of the validation set)', 0, len(X_val) - 1, 0)
-    model = KNeighborsRegressor(n_neighbors=k, weights=weights)
+    model = KNeighborsRegressor(n_neighbors=k, weights=weights, p=p)
 elif model_name == 'Decision Tree':
-    depth = st.slider('max_depth', 2, 30, 10)
-    leaf = st.slider('min_samples_leaf', 1, 50, 10)
+    depth = st.slider('max_depth', 2, 30, 15)
+    leaf = st.slider('min_samples_leaf', 1, 50, 30)
     model = DecisionTreeRegressor(max_depth=depth, min_samples_leaf=leaf, random_state=42)
 elif model_name == 'Random Forest':
-    trees = st.slider('n_estimators', 20, 200, 50, 10)
-    depth = st.slider('max_depth', 2, 30, 15)
+    trees = st.slider('n_estimators', 20, 100, 100, 10)
+    depth = st.slider('max_depth', 2, 20, 20)
     example = st.number_input('Example listing (row of the validation set)', 0, len(X_val) - 1, 0)
     model = RandomForestRegressor(n_estimators=trees, max_depth=depth, random_state=42, n_jobs=-1)
 else:
-    trees = st.slider('n_estimators', 100, 800, 300, 100)
-    depth = st.slider('max_depth', 2, 10, 6)
+    trees = st.slider('n_estimators', 100, 800, 600, 100)
+    depth = st.slider('max_depth', 2, 10, 8)
     rate = st.selectbox('learning_rate', [0.01, 0.05, 0.1, 0.3], index=1)
     model = XGBRegressor(n_estimators=trees, max_depth=depth, learning_rate=rate, random_state=42)
 
-if st.button('Train model'):
-    pipe = Pipeline([
-        ('prep', preprocess),
-        ('model', model)
-    ])
-    pipe.fit(X_train.head(n_rows), y_train.head(n_rows))
+settings = model_name + str(n_rows) + str(model.get_params())
 
+if st.button('Train model'):
+    with st.spinner(f"Training {model_name} on {n_rows:,} rows..."):
+        pipe = Pipeline([
+            ('prep', preprocess),
+            ('model', model)
+        ])
+        pipe.fit(X_train.head(n_rows), y_train.head(n_rows))
+    st.session_state['pipe'] = pipe
+    st.session_state['settings'] = settings
+
+if 'pipe' in st.session_state and st.session_state['settings'] != settings:
+    st.info('The settings have changed. Click Train model to see the new results.')
+
+if 'pipe' in st.session_state and st.session_state['settings'] == settings:
+    pipe = st.session_state['pipe']
     actual = np.exp(y_val)
     pred = np.exp(pipe.predict(X_val))
 
@@ -122,7 +131,7 @@ if st.button('Train model'):
         fig.add_hline(y=real, line_color='#3987e5', annotation_text=f"Actual £{real:,.0f}")
         st.plotly_chart(fig)
         st.write('The model finds the listings most similar to this one, using all features, and averages their log prices '
-                 '(closer neighbours count more when weights = distance). Averaging log prices gives a lower value '
+                 '(closer neighbours count more when weights = distance). Averaging log prices usually gives a lower value '
                  'than the simple average of the bars.')
         st.dataframe(neighbours[['neighbourhood_cleansed', 'room_type', 'accommodates', 'bedrooms', 'distance_centre', 'price', 'distance']])
 
