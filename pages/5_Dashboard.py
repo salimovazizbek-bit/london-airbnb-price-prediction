@@ -31,7 +31,8 @@ c4.metric('Superhosts', str(round(data['host_is_superhost'].mean() * 100)) + '%'
 
 st.subheader('Map of listings')
 map_data = data.sample(min(5000, len(data)), random_state=42)
-fig = px.scatter_map(map_data, lat='latitude', lon='longitude', color='price', zoom=9, height=500,
+centre = {'lat': map_data['latitude'].mean(), 'lon': map_data['longitude'].mean()}
+fig = px.scatter_map(map_data, lat='latitude', lon='longitude', color='price', center=centre, zoom=9, height=500,
                      range_color=[30, 500], map_style='open-street-map')
 st.plotly_chart(fig)
 
