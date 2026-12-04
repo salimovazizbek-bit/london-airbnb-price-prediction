@@ -29,10 +29,12 @@ fig = px.scatter(df.sample(3000, random_state=42), x=x_col, y='price', color='ro
 st.plotly_chart(fig)
 
 st.subheader('Correlation matrix')
+method = st.radio('Method', ['Pearson', 'Spearman'], horizontal=True)
+st.caption('Pearson measures straight-line relationships. Spearman uses ranks, so it also captures curved relationships and is less affected by extreme prices.')
 selected = st.multiselect('Select columns', numeric_cols,
                           default=['price', 'accommodates', 'bedrooms', 'beds', 'bathrooms', 'distance_centre', 'number_of_reviews', 'review_scores_rating'])
 if len(selected) > 1:
-    fig = px.imshow(df[selected].corr().round(2), text_auto=True, color_continuous_scale='RdBu_r', zmin=-1, zmax=1)
+    fig = px.imshow(df[selected].corr(method=method.lower()).round(2), text_auto=True, color_continuous_scale='RdBu_r', zmin=-1, zmax=1)
     st.plotly_chart(fig)
 else:
     st.info('Select at least two columns to see the correlation matrix.')
